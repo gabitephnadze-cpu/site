@@ -1,47 +1,26 @@
-import requests
-from bs4 import BeautifulSoup
-import csv
-import pandas as pd
+import os
+from dotenv import load_dotenv
 
-content = requests.get('https://books.toscrape.com/index.html')
-content.encoding = 'utf-8'
-soup = BeautifulSoup(content.text, 'html.parser')
+load_dotenv()
 
-print('Scraping page 1...')
 
-prices_html = soup.find_all('p', class_='price_color')
-cleaned_prices = [float(i.text.strip('£')) for i in prices_html]
+import pytesseract as tees
+from PIL import Image
+import google.generativeai as genai
 
-titles_html = soup.find_all('h3')
-book_titles = [i.a['title'] for i in titles_html]
+img = Image.open('Untitled.png')
+extracted_text = tees.image_to_string(img)
 
-csv_file = 'books.csv'
-headers = ['title', 'price']
-combined_data = list(zip(book_titles, cleaned_prices))
 
-with open(csv_file, 'a', newline='', encoding='utf-8') as file:
-    writer = csv.writer(file)
-    writer.writerow(headers)
-    writer.writerows(combined_data)
-    
-for page in range(2, 51):
-    print(f'Scraping page {page}...')
-    content = requests.get(f'https://books.toscrape.com/catalogue/page-{page}.html')    
-    content.encoding = 'utf-8'
-    soup = BeautifulSoup(content.text, 'html.parser')
+model = genai.GenerativeModel('gemini-2.0-flash-exp')
 
-    prices_html = soup.find_all('p', class_='price_color')
-    cleaned_prices = [float(i.text.strip('£')) for i in prices_html]
+prompt = (
+    'Please review the following text for grammar mistakes, extra spacing, and other issues. '
+    'Then, provide the corrected text along with any notes about the changes you made.\n\n'
+    f'{extracted_text}'
+)
 
-    titles_html = soup.find_all('h3')
-    book_titles = [i.a['title'] for i in titles_html]
+response = model.generate_content(prompt)
 
-    csv_file = 'books.csv'
-    combined_data = list(zip(book_titles, cleaned_prices))
-
-    with open(csv_file, 'a', newline='', encoding='utf-8') as file:
-        writer = csv.writer(file)
-        writer.writerows(combined_data)
-        
-data = pd.read_csv('books.csv')
-data.to_excel('books_data.xlsx')
+print("Gemini's review and corrections")
+print(response.text)
