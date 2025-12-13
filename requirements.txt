@@ -1,5 +1,1 @@
-os--3.13.6
-dotenv--0.9.9
-pytesseract--0.3.13
-pillow--12.0.0
-google-ai-generativelanguage--0.6.15
+yt-dlp--2025.12.8
