@@ -1,1 +1,1 @@
-This code downloads a video file from youtube.
+This code generates a simple log in/out, sign in, web-site, which can be used as a registration site.
